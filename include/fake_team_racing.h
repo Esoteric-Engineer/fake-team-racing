@@ -29,6 +29,9 @@
 #define FTR_GARAGE_CAMERA_POS  {-19364, 260, -683}
 #define FTR_GARAGE_CAMERA_ROT  {1960, 1604, 0} // x 0x800 = level
 
+#define FTR_GARAGE_SELECT_FX   (0x1c + FTR_ADVENTURE_CHARACTER)
+#define FTR_GARAGE_VOICE_BANK  (0x37 + FTR_ADVENTURE_CHARACTER)
+
 
 
 //////////////// STATS ////////////////
@@ -51,6 +54,8 @@
 
 void FTR_ApplyDriverStats(struct Driver *driver);
 void FTR_Garage_SilenceOtherBays(void);
+u32 FTR_Garage_FilterFX(u32 soundId, int bay);
+void FTR_Garage_LoadVoiceBank(void);
 void FTR_Garage_SwapInFakeCrash(struct Instance *instance);
 void FTR_Garage_AnimateFakeCrash(struct Instance *instance);
 struct Level *FTR_Garage_BuildBeachLevel(struct Level *garage);

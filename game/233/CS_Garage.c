@@ -121,6 +121,10 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 	s32 zoom;
 	(void)menu;
 
+#if defined(CTR_FAKE_TEAM_RACING)
+	FTR_Garage_LoadVoiceBank();
+#endif
+
 	GAME_TRACKER->cameraDC[0].cameraMode = CAMERA_MODE_FREECAM;
 
 	// Draw and accept input only while the selection camera is stationary.

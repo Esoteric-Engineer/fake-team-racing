@@ -894,7 +894,17 @@ afterCameraAndSkipChecks:
 			{
 				if (instance != 0)
 				{
+#if defined(CTR_FAKE_TEAM_RACING)
+					s32 bay = (s32)instance->model->id - STATIC_CRASHSELECT;
+					u32 garageFX = FTR_Garage_FilterFX(opcodeMeta->arg1.u, bay);
+
+					if (garageFX != 0)
+					{
+						Garage_PlayFX(garageFX, bay);
+					}
+#else
 					Garage_PlayFX(opcodeMeta->arg1.u, (s32)instance->model->id - STATIC_CRASHSELECT);
+#endif
 				}
 			}
 			else

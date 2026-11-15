@@ -38,6 +38,57 @@ void FTR_Garage_SilenceOtherBays(void)
 	}
 }
 
+// Pura sounds
+enum
+{
+	FTR_PURA_SELECT_FX = 0x1c + PURA,
+	FTR_PURA_LANDING_FX = 0xf2,
+};
+
+u32 FTR_Garage_FilterFX(u32 soundId, int bay)
+{
+	if (bay != FTR_GARAGE_SLOT)
+	{
+		return soundId;
+	}
+
+	switch (soundId)
+	{
+	case FTR_PURA_LANDING_FX:
+		return 0;
+	case FTR_PURA_SELECT_FX:
+		return FTR_GARAGE_SELECT_FX;
+	default:
+		return soundId;
+	}
+}
+
+void FTR_Garage_LoadVoiceBank(void)
+{
+	struct Bank bank;
+	u16 spuIndex;
+
+	if (GAME_AUDIO_ENABLED == 0)
+	{
+		return;
+	}
+
+	spuIndex = sdata->howl_metaOtherFX[FTR_GARAGE_SELECT_FX].spuIndex;
+	if (GAME_HOWL_SPU_ADDRS[spuIndex].spuAddr != 0)
+	{
+		return;
+	}
+
+	if (Bank_Load(FTR_GARAGE_VOICE_BANK, &bank) == 0)
+	{
+		return;
+	}
+
+	while (Bank_AssignSpuAddrs() == 0)
+	{
+	}
+}
+
 ////////////////// Garage Anim //////////////////
 
 enum
