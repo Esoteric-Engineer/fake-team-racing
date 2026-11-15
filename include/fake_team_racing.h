@@ -17,6 +17,18 @@
 
 #define FTR_GARAGE_FAKE_CRASH_MODEL 1
 
+#define FTR_GARAGE_BEACH_SCENE 1
+
+// Beach coords
+#define FTR_GARAGE_CRASH_POS   {-19553, 110, -386}
+#define FTR_GARAGE_CRASH_ROT_Y 1743
+
+#define FTR_GARAGE_KART_POS    {-19738, 110, -395}
+#define FTR_GARAGE_KART_ROT_Y  2028
+
+#define FTR_GARAGE_CAMERA_POS  {-19364, 260, -683}
+#define FTR_GARAGE_CAMERA_ROT  {1960, 1604, 0} // x 0x800 = level
+
 
 
 //////////////// STATS ////////////////
@@ -41,5 +53,9 @@ void FTR_ApplyDriverStats(struct Driver *driver);
 void FTR_Garage_SilenceOtherBays(void);
 void FTR_Garage_SwapInFakeCrash(struct Instance *instance);
 void FTR_Garage_AnimateFakeCrash(struct Instance *instance);
+struct Level *FTR_Garage_BuildBeachLevel(struct Level *garage);
+void FTR_Garage_OverrideVisInstances(struct CameraDC *cDC);
+void FTR_Garage_OverrideCamera(SVec3 *pos, SVec3 *rot);
+int FTR_Garage_OwnsLevelSpan(u32 ptr, u32 size);
 
 #endif

@@ -1,5 +1,9 @@
 #include <common.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 
 enum
 {
@@ -2476,6 +2480,10 @@ void CAM_ThTick(struct Thread *t)
 				cDC->visLeafSrc = 0;
 				cDC->visFaceSrc = 0;
 			}
+
+#if defined(CTR_FAKE_TEAM_RACING)
+			FTR_Garage_OverrideVisInstances(cDC);
+#endif
 
 			if ((cDC->flags & CAMERA_FLAG_RESET_RAIN_POS) != 0)
 			{

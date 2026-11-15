@@ -1,5 +1,9 @@
 #include <common.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 struct DrawLevelOvr1PFaceSelector
 {
 	u32 selector;
@@ -440,6 +444,13 @@ static int DrawLevelOvr1P_IsNativeLevelSpan(u32 ptr, u32 size)
 	{
 		return 0;
 	}
+
+#if defined(CTR_FAKE_TEAM_RACING)
+	if (FTR_Garage_OwnsLevelSpan(ptr, size))
+	{
+		return 1;
+	}
+#endif
 
 	const struct Mempack *pack = DrawLevelOvr1P_FindMempackContaining(ptr);
 	if (pack == NULL)

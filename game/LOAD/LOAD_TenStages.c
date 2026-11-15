@@ -1,5 +1,9 @@
 #include <common.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 #ifdef CTR_NATIVE
 enum
 {
@@ -629,6 +633,13 @@ int LOAD_TenStages(struct GameTracker *unusedGameTracker, int loadingStage, stru
 		register int activePackIndex CTR_PSX_REGISTER("$2");
 		int fileIndex;
 		void (*setPtrCb)(struct LoadQueueSlot *);
+
+#if defined(CTR_FAKE_TEAM_RACING)
+		if (GAME_TRACKER->levelID == ADVENTURE_GARAGE)
+		{
+			sdata->ptrLevelFile = FTR_Garage_BuildBeachLevel(sdata->ptrLevelFile);
+		}
+#endif
 
 		{
 			struct GameTracker *levelStoreTracker = GAME_TRACKER;

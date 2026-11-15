@@ -544,6 +544,9 @@ update_garage_camera:
 	// pointer to rotation
 
 	CAM_Path_Move((s16)garageFrames, CTR_VECTOR_DATA(&(camPos)), CTR_VECTOR_DATA(&(camRot)), &pathFlags);
+#if defined(CTR_FAKE_TEAM_RACING)
+	FTR_Garage_OverrideCamera(&camPos, &camRot);
+#endif
 
 	// set position and rotation to pushBuffer
 	pushBuffer->pos.x = camPos.x;

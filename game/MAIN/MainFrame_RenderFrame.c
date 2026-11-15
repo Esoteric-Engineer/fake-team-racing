@@ -1,5 +1,9 @@
 #include <common.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 #if defined(CTR_NATIVE) && defined(CTR_INTERNAL)
 #include <platform/native_perf.h>
 #define MAINFRAME_PERF_BEGIN(bucket) NativePerf_BeginScope(bucket)
@@ -899,7 +903,11 @@ void RenderAllLevelGeometry(struct GameTracker *gGT, struct Level *level1, struc
 
 		if (
 		    // adv character selection screen
+#if defined(CTR_FAKE_TEAM_RACING)
+		    ((gGT->levelID == ADVENTURE_GARAGE) && !FTR_GARAGE_BEACH_SCENE) ||
+#else
 		    (gGT->levelID == ADVENTURE_GARAGE) ||
+#endif
 
 		    // cutscene that's not Crash Bandicoot intro
 		    // where he's sleeping and snoring on a hill
