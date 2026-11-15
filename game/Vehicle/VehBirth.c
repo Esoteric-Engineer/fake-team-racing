@@ -1,5 +1,9 @@
 #include "VehCommon.h"
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 enum
 {
 	VEH_BIRTH_ADV_RETURN_LEVEL_COUNT = 0x14,
@@ -690,6 +694,10 @@ void VehBirth_SetConsts(struct Driver *driver)
 			break;
 		}
 	}
+
+#if defined(CTR_FAKE_TEAM_RACING)
+	FTR_ApplyDriverStats(driver);
+#endif
 }
 
 void VehBirth_EngineAudio_AllPlayers(void)

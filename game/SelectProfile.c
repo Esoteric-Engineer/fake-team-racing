@@ -1,5 +1,9 @@
 #include <common.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 // NOTE(aalhendi): Resident bindings name the same canonical native storage.
 #ifndef SELECT_PROFILE_SPIN_RATE
 #define SELECT_PROFILE_SPIN_RATE sdata->LoadSave_SpinRateY
@@ -834,6 +838,9 @@ static __inline__ void SelectProfile_LoadAdvProfile(struct RectMenu *menu)
 {
 	GAMEPROG_SyncGameAndCard(&SelectProfile_MemcardProfile()->gameSave.progress, &GAME_SAVE.progress);
 	memcpy(&GAME_ADV_PROGRESS, &SelectProfile_MemcardProfile()->advProgress[menu->rowSelected], sizeof(GAME_ADV_PROGRESS));
+#if defined(CTR_FAKE_TEAM_RACING)
+	GAME_ADV_PROGRESS.characterID = FTR_ADVENTURE_CHARACTER;
+#endif
 	GAME_CHARACTER_IDS[0] = GAME_ADV_PROGRESS.characterID;
 	memcpy(GAME_TRACKER->prevNameEntered, GAME_ADV_PROGRESS.name, sizeof(GAME_TRACKER->prevNameEntered));
 }

@@ -1,5 +1,9 @@
 #include <common.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 enum GarageInputMask
 {
 	GARAGE_INPUT_HORIZONTAL = BTN_LEFT | BTN_RIGHT,
@@ -7,6 +11,14 @@ enum GarageInputMask
 	GARAGE_INPUT_CONFIRM = BTN_CROSS_one | BTN_CIRCLE,
 	GARAGE_INPUT_BACK = BTN_TRIANGLE | BTN_SQUARE_one,
 };
+
+#if defined(CTR_FAKE_TEAM_RACING)
+#define GARAGE_HORIZONTAL_HOLD        0
+#define GARAGE_PICKED_CHARACTER(slot) FTR_ADVENTURE_CHARACTER
+#else
+#define GARAGE_HORIZONTAL_HOLD        (CS_BUTTONS_HOLD & GARAGE_INPUT_HORIZONTAL)
+#define GARAGE_PICKED_CHARACTER(slot) CS_GARAGE_CHARACTERS[slot]
+#endif
 
 enum
 {
@@ -66,6 +78,9 @@ void CS_Garage_ZoomOut(s16 zoomState)
 	{
 		Garage_Init();
 		Garage_Enter((s16)sdata->advCharSelectIndex_curr);
+#if defined(CTR_FAKE_TEAM_RACING)
+		FTR_Garage_SilenceOtherBays();
+#endif
 
 		Audio_SetState_Safe(AUDIO_GARAGE);
 	}
@@ -114,6 +129,21 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 		// Retain the unused garage-frame counter.
 		CS_GARAGE_UNUSED_FRAMES++;
 
+#if defined(CTR_FAKE_TEAM_RACING)
+		for (i = 0; i < 3; i++)
+		{
+			statBarLength = &CS_GARAGE_STAT_LENGTHS[i];
+
+			if (*statBarLength < FTR_GARAGE_STAT_BAR_LENGTH)
+			{
+				*statBarLength = *statBarLength + GARAGE_STAT_BAR_RATE;
+			}
+			if (*statBarLength > FTR_GARAGE_STAT_BAR_LENGTH)
+			{
+				*statBarLength = FTR_GARAGE_STAT_BAR_LENGTH;
+			}
+		}
+#else
 		// Animate each bar toward the selected engine class.
 		{
 			s16 *selectedID;
@@ -135,6 +165,7 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 				}
 			}
 		}
+#endif
 
 		if ((GAME_CHARACTER_METADATA[CS_GARAGE_CHARACTERS[CS_GARAGE_CURRENT]].name_LNG_long != LNG_TINY_TIGER) &&
 
@@ -156,6 +187,15 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 		DecalFont_DrawLine(GAME_LANGUAGE_STRINGS[LNG_ACCEL], statNamePosX, GARAGE_STAT_NAME_ACCEL_Y, FONT_BIG, JUSTIFY_RIGHT | LIME_GREEN);
 		DecalFont_DrawLine(GAME_LANGUAGE_STRINGS[LNG_TURN], statNamePosX, GARAGE_STAT_NAME_TURN_Y, FONT_BIG, JUSTIFY_RIGHT | BLUE);
 
+#if defined(CTR_FAKE_TEAM_RACING)
+		{
+			static char s_ftrGarageClassText[] = FTR_GARAGE_CLASS_TEXT;
+
+			(void)engineID;
+			(void)classStringIndex;
+			DecalFont_DrawLine(s_ftrGarageClassText, classNamePosX, GARAGE_CLASS_NAME_Y, FONT_BIG, (JUSTIFY_CENTER | ORANGE));
+		}
+#else
 		engineID = GAME_CHARACTER_METADATA[CS_GARAGE_CHARACTERS[CS_GARAGE_CURRENT]].engineID;
 		if (engineID == 3)
 		{
@@ -173,6 +213,7 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 		// Draw class name
 		DecalFont_DrawLine(GAME_LANGUAGE_STRINGS[CS_GARAGE_CLASS_STRINGS[classStringIndex]], classNamePosX, GARAGE_CLASS_NAME_Y, FONT_BIG,
 		                   (JUSTIFY_CENTER | ORANGE));
+#endif
 
 		// NOTE(aalhendi): Keep the drawing row separate from the loop count so
 		// GCC advances the row coordinates before the length pointer, as in retail.
@@ -287,8 +328,13 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 		// Draw 2D Menu rectangle background
 		RECTMENU_DrawInnerRect(&r, 4, GAME_TRACKER->backBuffer->otMem.uiOT);
 
-		DecalFont_DrawLine(GAME_LANGUAGE_STRINGS[GAME_CHARACTER_METADATA[CS_GARAGE_CHARACTERS[CS_GARAGE_CURRENT]].name_LNG_long], GARAGE_CHARACTER_NAME_X,
+		DecalFont_DrawLine(GAME_LANGUAGE_STRINGS[GAME_CHARACTER_METADATA[GARAGE_PICKED_CHARACTER(CS_GARAGE_CURRENT)].name_LNG_long], GARAGE_CHARACTER_NAME_X,
 		                   GARAGE_CHARACTER_NAME_Y, FONT_BIG, JUSTIFY_CENTER | ORANGE);
+#if defined(CTR_FAKE_TEAM_RACING)
+		// no left/right arrows on menu
+		(void)arrowColor;
+		(void)nameLen;
+#else
 		arrowColor = ORANGE;
 		if ((CS_FRAME_COUNTER_LOW & 4) == 0)
 		{
@@ -305,14 +351,15 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 		                     GARAGE_CHARACTER_ARROW_Y, &GAME_TRACKER->backBuffer->primMem, GAME_TRACKER->pushBuffer_UI.ptrOT,
 		                     ((Color *)CS_COLOR_POINTERS[arrowColor])[0], ((Color *)CS_COLOR_POINTERS[arrowColor])[1],
 		                     ((Color *)CS_COLOR_POINTERS[arrowColor])[2], ((Color *)CS_COLOR_POINTERS[arrowColor])[3], 0, GARAGE_CHARACTER_ARROW_SCALE, 0);
+#endif
 
 		if (((GAME_TRACKER->renderFlags & RENDER_FLAG_CHECKERED_FLAG) != 0) ||
-		    (((GAME_ANY_PLAYER_TAP & GARAGE_INPUT_MENU) == 0) && ((CS_BUTTONS_HOLD & GARAGE_INPUT_HORIZONTAL) == 0)))
+		    (((GAME_ANY_PLAYER_TAP & GARAGE_INPUT_MENU) == 0) && (GARAGE_HORIZONTAL_HOLD == 0)))
 		{
 			goto update_garage_camera;
 		}
 
-		if ((CS_BUTTONS_HOLD & GARAGE_INPUT_HORIZONTAL) != 0)
+		if (GARAGE_HORIZONTAL_HOLD != 0)
 		{
 			// erase animated bars
 
@@ -367,7 +414,7 @@ void CS_Garage_MenuProc(struct RectMenu *menu)
 					CS_DESIRED_MENU = &data.menuSubmitName;
 
 					{
-						s16 character = CS_GARAGE_CHARACTERS[CS_GARAGE_CURRENT];
+						s16 character = GARAGE_PICKED_CHARACTER(CS_GARAGE_CURRENT);
 						sdata->advProgress.characterID = character;
 						GAME_CHARACTER_IDS[0] = character;
 					}
@@ -436,7 +483,7 @@ update_garage_camera:
 			CS_DESIRED_MENU = &data.menuSubmitName;
 
 			{
-				s16 character = CS_GARAGE_CHARACTERS[CS_GARAGE_CURRENT];
+				s16 character = GARAGE_PICKED_CHARACTER(CS_GARAGE_CURRENT);
 				sdata->advProgress.characterID = character;
 				GAME_CHARACTER_IDS[0] = character;
 			}
@@ -532,6 +579,11 @@ void CS_Garage_Init(void)
 	sdata->ptrActiveMenu = menu;
 
 	menu->state &= ~ONLY_DRAW_TITLE;
+
+#if defined(CTR_FAKE_TEAM_RACING)
+	CS_GARAGE_CURRENT = FTR_GARAGE_SLOT;
+	CS_GARAGE_PREVIOUS = FTR_GARAGE_SLOT;
+#endif
 
 	// 0 = just entered garage
 	CS_Garage_ZoomOut(0);

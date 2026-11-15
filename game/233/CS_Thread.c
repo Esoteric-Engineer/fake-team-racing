@@ -1,6 +1,10 @@
 #include <common.h>
 #include <ctr_gte_transfer.h>
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 struct CSThreadParentFrameScratch
 {
 	SVec3Slot parentPos;
@@ -186,6 +190,14 @@ int CS_Thread_UseOpcode(struct Instance *instance, struct CutsceneObj *cs)
 
 		if ((cs->flags & CS_FLAG_ADV_CHAR_SELECT_LOGIC) != 0)
 		{
+#if defined(CTR_FAKE_TEAM_RACING)
+			if (((s32)instance->model->id >= STATIC_CRASHSELECT) && ((s32)instance->model->id <= STATIC_PURASELECT) &&
+			    ((s32)instance->model->id - STATIC_CRASHSELECT != FTR_GARAGE_SLOT))
+			{
+				instance->flags |= HIDE_MODEL;
+			}
+			FTR_Garage_SwapInFakeCrash(instance);
+#endif
 			if (((s32)instance->model->id - STATIC_CRASHSELECT == (s32)CS_GARAGE_CHARACTERS[CS_GARAGE_CURRENT]) && (CS_GARAGE_SELECTED == 1))
 			{
 				if ((cs->flags & CS_FLAG_ADV_CHAR_SELECT_SELECTED) == 0)
@@ -998,6 +1010,9 @@ afterCameraAndSkipChecks:
 		{
 			instance->animIndex = (char)animIndex;
 			instance->animFrame = (s16)animFrame32;
+#if defined(CTR_FAKE_TEAM_RACING)
+			FTR_Garage_AnimateFakeCrash(instance);
+#endif
 		}
 		if (cs->frameOverrideRoot != 0)
 		{

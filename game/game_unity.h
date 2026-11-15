@@ -341,4 +341,8 @@
 #include "233/R233.c"
 #include "233/D233.c"
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include "FakeTeamRacing.c"
+#endif
+
 #endif
