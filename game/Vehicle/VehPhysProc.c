@@ -1,5 +1,9 @@
 #include "VehCommon.h"
 
+#if defined(CTR_FAKE_TEAM_RACING)
+#include <fake_team_racing.h>
+#endif
+
 // budget: 4624
 // curr: 4380
 
@@ -250,7 +254,11 @@ void VehPhysProc_Driving_PhysLinear(struct Thread *thread, struct Driver *driver
 
 	if (reservesTimer > 0)
 	{
+#if defined(CTR_FAKE_TEAM_RACING)
+		reservesTimer = CTR_MipsSubLo(reservesTimer, FTR_ReservesDrainMS(driver, msPerFrame));
+#else
 		reservesTimer = CTR_MipsAddLo(reservesTimer, msPerFrameNeg);
+#endif
 		if (reservesTimer < 0)
 		{
 			reservesTimer = 0;

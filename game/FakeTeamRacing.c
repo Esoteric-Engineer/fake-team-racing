@@ -16,6 +16,19 @@ void FTR_ApplyDriverStats(struct Driver *driver)
 	driver->const_DriftTurnBase = FTR_DRIFT_TURN_BASE;
 	driver->const_TurnDecreaseRate = FTR_TURN_DECREASE_RATE;
 	driver->const_CollisionWeight = FTR_COLLISION_WEIGHT;
+	driver->const_SingleTurboSpeed = FTR_SINGLE_TURBO_SPEED;
+	driver->const_SacredFireSpeed = FTR_SACRED_FIRE_SPEED;
+	driver->const_JumpForce = FTR_JUMP_FORCE;
+}
+
+int FTR_ReservesDrainMS(struct Driver *driver, int msPerFrame)
+{
+	if (GAME_CHARACTER_IDS[driver->driverID] != FTR_ADVENTURE_CHARACTER)
+	{
+		return msPerFrame;
+	}
+
+	return msPerFrame * FTR_RESERVES_DRAIN_PERCENT / 100;
 }
 
 void FTR_Garage_SilenceOtherBays(void)

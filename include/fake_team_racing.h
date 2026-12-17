@@ -36,9 +36,9 @@
 
 //////////////// STATS ////////////////
 
-#define FTR_SPEED_CLASS_STAT 12300
+#define FTR_SPEED_CLASS_STAT 10455 // 12300 x 0.85
 
-#define FTR_ACCEL_SPEED_CLASS_STAT (FTR_SPEED_CLASS_STAT + 1500) // speed with 10 wumpa, not accel
+#define FTR_ACCEL_SPEED_CLASS_STAT (FTR_SPEED_CLASS_STAT + 1275) // speed with 10 wumpa, not accel (13800 x 0.85)
 
 #define FTR_ACCEL_CLASS_STAT 400 // actual accel
 
@@ -52,7 +52,16 @@
 
 #define FTR_COLLISION_WEIGHT 200
 
+#define FTR_SINGLE_TURBO_SPEED 512 // 1/4 of the default
+
+#define FTR_SACRED_FIRE_SPEED 1024
+
+#define FTR_JUMP_FORCE 4111 // default 4596
+
+#define FTR_RESERVES_DRAIN_PERCENT 50
+
 void FTR_ApplyDriverStats(struct Driver *driver);
+int FTR_ReservesDrainMS(struct Driver *driver, int msPerFrame);
 void FTR_Garage_SilenceOtherBays(void);
 u32 FTR_Garage_FilterFX(u32 soundId, int bay);
 void FTR_Garage_LoadVoiceBank(void);
